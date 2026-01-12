@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Tareas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+        
+        .form-container {
+            padding: 30px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .form-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .form-group input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .tareas-container {
+            padding: 30px;
+        }
+        
+        .tareas-container h2 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 1.5em;
+        }
+        
+        .lista-tareas {
+            list-style: none;
+        }
+        
+        .tarea-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s;
+        }
+        
+        .tarea-item:hover {
+            background-color: #e9ecef;
+            transform: translateX(5px);
+        }
+        
+        .tarea-item.completada {
+            opacity: 0.6;
+            border-left-color: #28a745;
+        }
+        
+        .tarea-texto {
+            flex: 1;
+            font-size: 16px;
+            color: #333;
+        }
+        
+        .tarea-item.completada .tarea-texto {
+            text-decoration: line-through;
+            color: #6c757d;
+        }
+        
+        .btn-completar {
+            padding: 8px 16px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .btn-completar:hover {
+            background-color: #218838;
+            transform: scale(1.05);
+        }
+        
+        .btn-completar:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        
+        .sin-tareas {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+            font-style: italic;
+        }
+        
+        .sin-tareas::before {
+            content: "📝";
+            display: block;
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Gestor de Tareas</h1>
+            <p>Organiza tus tareas de manera sencilla</p>
+        </div>
+        
+        <div class="form-container">
+            <form action="/agregar" method="POST">
+                <div class="form-group">
+                    <input 
+                        type="text" 
+                        name="texto_tarea" 
+                        placeholder="Escribe una nueva tarea..." 
+                        required
+                        autofocus
+                    >
+                    <button type="submit" class="btn btn-primary">Agregar</button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="tareas-container">
+            <h2>Mis Tareas</h2>
+            {% if tareas %}
+                <ul class="lista-tareas">
+                    {% for tarea in tareas %}
+                    <li class="tarea-item {% if tarea['hecho'] %}completada{% endif %}">
+                        <span class="tarea-texto">{{ tarea['texto'] }}</span>
+                        {% if not tarea['hecho'] %}
+                            <a href="/completar/{{ tarea['id'] }}" class="btn-completar">Completar</a>
+                        {% else %}
+                            <button class="btn-completar" disabled>✓ Completada</button>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="sin-tareas">
+                    No hay tareas aún. ¡Agrega tu primera tarea arriba!
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
